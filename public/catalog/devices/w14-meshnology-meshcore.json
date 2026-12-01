@@ -1,0 +1,20 @@
+{
+  "id": "w14-meshnology-meshcore",
+  "displayName": "W14 Meshnology 0.96 OLED (MeshCore, ESP32-S3)",
+  "vendor": "Meshnology",
+  "chip": "ESP32-S3",
+  "chipFamily": "esp32",
+  "flashSize": "16MB",
+  "notes": "Full merged image: bootloader at 0x0, partition table at 0x8000, application at 0x10000. Flashed over Web Serial with esptool.js.",
+  "versions": [
+    {
+      "version": "v1.18.0",
+      "size": 1276688,
+      "sha256": "1ba8e8306dd34aa96cb3ef4cecf211ba2b6c67ff24ecb57543eb753ea3697610",
+      "uploaded": "2026-12-01T02:27:00Z",
+      "filename": "v1.18.0.bin",
+      "format": "bin",
+      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w14_companion_radio_ble. Semtech SX1262 radio on direct GPIO (DIO2 as RF switch, passive XTAL, TCXO 0V), SSD1315/1306 0.96\" I2C OLED at 0x3C (rotation 2), buzzer and NeoPixel. Application at 0x10000, 1,211,152 bytes."
+    }
+  ]
+}

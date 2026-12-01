@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-19T08:30:00Z",
+  "updated": "2026-12-01T02:30:00Z",
   "devices": [
     {
       "id": "w13-meshnology-meshcore",
@@ -42,6 +42,15 @@
     {
       "id": "m19-meshnology-meshcore",
       "displayName": "M19 Meshnology 1.33 LCD (MeshCore, ESP32-S3)",
+      "vendor": "Meshnology",
+      "chip": "ESP32-S3",
+      "latestVersion": "v1.18.0",
+      "flashSize": "16MB",
+      "notes": "MeshCore firmware. Full merged image (bootloader + partition table + app), flashed over Web Serial."
+    },
+    {
+      "id": "w14-meshnology-meshcore",
+      "displayName": "W14 Meshnology 0.96 OLED (MeshCore, ESP32-S3)",
       "vendor": "Meshnology",
       "chip": "ESP32-S3",
       "latestVersion": "v1.18.0",
