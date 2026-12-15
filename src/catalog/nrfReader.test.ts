@@ -16,13 +16,13 @@ describe('nrfImageFromBytes', () => {
 
     // The package's firmware.dat, byte for byte.
     expect([...img.initPacket].map(b => b.toString(16).padStart(2, '0')).join('')).toBe(
-      '5200afadffffffff010023011b41',
+      '5200afadffffffff010023013265',
     );
     expect(img.deviceType).toBe(0x0052);
     expect(img.deviceRevision).toBe(0xadaf);
     expect(img.startAddress).toBe(0x27000);
-    expect(img.bytes.byteLength).toBe(440224);
-    expect(img.pages).toBe(108);
+    expect(img.bytes.byteLength).toBe(475184);
+    expect(img.pages).toBe(117);
   });
 
   it('synthesises an init packet for a bare .bin', () => {

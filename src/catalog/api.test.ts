@@ -46,6 +46,21 @@ const SAMPLE_DEVICE = {
   ],
 };
 
+const SAMPLE_DEVICE_8MB = {
+  id: 'w15-meshnology',
+  displayName: 'W15 Meshnology (ESP32-S3)',
+  vendor: 'Meshnology',
+  chip: 'ESP32-S3',
+  flashSize: '8MB',
+  flashSizeSetting: '8mb',
+  versions: [
+    { version: '1.0.0', size: 1301072,
+      sha256: 'a'.repeat(64),
+      uploaded: '2026-12-15T09:00:00Z',
+      filename: 'w15-meshnology-1.0.0.bin' },
+  ],
+};
+
 describe('fetchManifest', () => {
   it('returns parsed manifest on 200', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(SAMPLE_MANIFEST));
@@ -57,6 +72,23 @@ describe('fetchManifest', () => {
   it('throws SCHEMA_MISMATCH on wrong schemaVersion', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ schemaVersion: 99, devices: [] }));
     await expect(fetchManifest()).rejects.toMatchObject({ kind: 'SCHEMA_MISMATCH' });
+  });
+
+  it('carries the flash size setting through', async () => {
+    // The W15 is an 8 MB part. The UI reads this to set the esptool flash
+    // size when the device is picked, because esptool writes it into the
+    // bootloader header and the wrong value bricks the boot.
+    fetchMock.mockResolvedValueOnce(jsonResponse(SAMPLE_DEVICE_8MB));
+    const d = await fetchDevice('w15-meshnology');
+    expect(d.flashSize).toBe('8MB');
+    expect(d.flashSizeSetting).toBe('8mb');
+  });
+
+  it('leaves the flash size unset when the device does not state one', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(SAMPLE_DEVICE));
+    const d = await fetchDevice('w10-meshnology');
+    expect(d.flashSize).toBe('16MB');
+    expect(d.flashSizeSetting).toBeUndefined();
   });
 
   it('throws FETCH_FAILED on 500', async () => {

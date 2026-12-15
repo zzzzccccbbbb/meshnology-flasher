@@ -36,7 +36,7 @@
       "vendor": "Meshnology",
       "chip": "ESP32-S3",
       "latestVersion": "v1.18.0",
-      "flashSize": "16MB",
+      "flashSize": "8MB",
       "notes": "MeshCore firmware. Full merged image (bootloader + partition table + app), flashed over Web Serial."
     },
     {

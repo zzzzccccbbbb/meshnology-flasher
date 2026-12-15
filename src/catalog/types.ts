@@ -68,6 +68,18 @@ export interface DeviceDetails {
    * manual chip selection needed.
    */
   chipFamily?: 'esp32' | 'nrf52840';
+  /**
+   * The flash size to select in the ESP32 flash settings, as it appears in
+   * the dropdown ("8mb", "16mb"). Absent means "leave the dropdown alone".
+   *
+   * The boards do not agree on how much flash they have, and esptool
+   * writes the size into the bootloader header, so the wrong value leaves
+   * the chip unable to boot the image it was just given. The W15 is an
+   * ESP32-S3-DevKitC-1-N8, which is 8 MB; the others carry 16 MB parts.
+   * Only meaningful for the esp32 path — the nRF52840 boards are not
+   * flashed through esptool.
+   */
+  flashSizeSetting?: '1mb' | '2mb' | '4mb' | '8mb' | '16mb';
   versions: FirmwareVersion[];
 }
 

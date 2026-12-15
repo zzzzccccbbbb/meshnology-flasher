@@ -1424,6 +1424,26 @@ async function selectCatalogFirmware(device: DeviceDetails, version: FirmwareVer
     termWrite(`[catalog] ${device.displayName} needs the ${wantFamily} path; switched automatically`);
   }
 
+  // The flash size is a property of the board, not of the person picking
+  // it. The W15 is an 8 MB part, and esptool writes the size into the
+  // bootloader header, so a wrong value leaves the chip unable to boot
+  // what it was just given. Picking the device therefore sets the
+  // dropdown: to the size the board states, or back to 'auto' — which
+  // lets esptool read the size off the chip — for a board that states
+  // none. Without the reset, a device picked after the W15 would inherit
+  // the W15's 8 MB.
+  if (wantFamily === 'esp32') {
+    const wantSize = device.flashSizeSetting ?? 'auto';
+    if (wantSize !== flashConfig.size) {
+      const from = flashConfig.size;
+      flashConfig.size = wantSize;
+      cfgSize.value = wantSize;
+      termWrite(device.flashSizeSetting
+        ? `[catalog] ${device.displayName} has ${device.flashSize} flash; flash size set to ${wantSize} (was ${from})`
+        : `[catalog] ${device.displayName} states no flash size; flash size back to auto (was ${from})`);
+    }
+  }
+
   catalogFirmware = { deviceId: device.id, device, version };
   const T = t();
   const sizeMB = T.formatMb(version.size);
