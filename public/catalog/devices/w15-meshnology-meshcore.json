@@ -10,12 +10,12 @@
   "versions": [
     {
       "version": "v1.18.0",
-      "size": 1301072,
-      "sha256": "74937c610154d17a8a8a18f0ee95f18f4b23a5d134a475e72a2e076736ccd5cb",
-      "uploaded": "2026-12-15T03:10:00Z",
+      "size": 1301456,
+      "sha256": "0e569cd4cbe95e801a910ae428713de0dfda5e99a8885bba9ec884d2998f0f69",
+      "uploaded": "2026-12-15T07:30:00Z",
       "filename": "v1.18.0.bin",
       "format": "bin",
-      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w15_companion_radio_ble. Semtech LR2021 radio with the active TCXO default (1.8V) and the passive XTAL fallback, AM36 RF switch, SSD1306 0.96\" OLED at 0x3C (rotation 2). Application at 0x10000, 1,235,536 bytes."
+      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w15_companion_radio_ble. Semtech LR2021 radio with the active TCXO default (1.8V) and the passive XTAL fallback, AM36 RF switch, SSD1306 0.96\" OLED at 0x3C (rotation 2). Application at 0x10000, 1,235,920 bytes."
     }
   ]
 }

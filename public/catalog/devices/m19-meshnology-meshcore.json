@@ -9,12 +9,12 @@
   "versions": [
     {
       "version": "v1.18.0",
-      "size": 1374048,
-      "sha256": "095ff750c9056b314507fb3fdac28ac158f95e7bd58c7755ca4af78f315941a6",
-      "uploaded": "2026-11-13T11:19:00Z",
+      "size": 1392448,
+      "sha256": "b3868d40069c0f368651e3d80dccceb630eac0d082e65abca5352497c10dcf88",
+      "uploaded": "2026-12-15T07:30:00Z",
       "filename": "v1.18.0.bin",
       "format": "bin",
-      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_m19_companion_radio_ble. Semtech LR2021 radio (active TCXO 1.8V), MCP23017 IO expander, ST7789 1.33\" 240x240 LCD (rotation 2, scaled 1.875x3.75), five-way ADC joystick, LORA_FREQ=915.23. Application at 0x10000, 1,308,512 bytes."
+      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_m19_companion_radio_ble. Semtech LR2021 radio (active TCXO 1.8V), MCP23017 IO expander, ST7789 1.33\" 240x240 LCD (rotation 2, scaled 1.875x3.75), five-way ADC joystick, LORA_FREQ=915.23. Application at 0x10000, 1,326,912 bytes."
     }
   ]
 }

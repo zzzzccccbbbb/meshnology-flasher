@@ -9,12 +9,12 @@
   "versions": [
     {
       "version": "v1.18.0",
-      "size": 475987,
-      "sha256": "400214d7c02009d88d337c274f1efbdcdff30d9dd095afafec635d287ebf1950",
-      "uploaded": "2026-12-15T02:58:00Z",
+      "size": 475971,
+      "sha256": "b25aea142a0f879b8f13190e87b031ff82e9ac960b80205ca6aad0d2ec8743a2",
+      "uploaded": "2026-12-15T07:30:00Z",
       "filename": "v1.18.0.dfu",
       "format": "dfu",
-      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w13_companion_radio_ble. ST7789 1.54\" 240x240 SPI display (rotation 2, 128x64 UI scaled 1.875x3.75), SX1262 radio with the active TCXO default (DIO3 1.8V) and the passive XTAL fallback, L76KB GPS. Application 475,184 bytes, 117 pages."
+      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w13_companion_radio_ble. ST7789 1.54\" 240x240 SPI display (rotation 2, 128x64 UI scaled 1.875x3.75), SX1262 radio with the active TCXO default (DIO3 1.8V) and the passive XTAL fallback, L76KB GPS. Application 475,168 bytes, 117 pages."
     }
   ]
 }

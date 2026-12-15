@@ -9,12 +9,12 @@
   "versions": [
     {
       "version": "v1.18.0",
-      "size": 1299392,
-      "sha256": "ba2f4d70490c7124f4d7d167a659a863f585393e174dff5ebb9fce5a850f58dc",
-      "uploaded": "2026-11-13T11:17:00Z",
+      "size": 1313136,
+      "sha256": "fbf5fab4796c66929d4cd92119ca2cef0e4aea0bc9f4c5236df317d2f53ef9b3",
+      "uploaded": "2026-12-15T07:30:00Z",
       "filename": "v1.18.0.bin",
       "format": "bin",
-      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w10_companion_radio_ble. SX1262 radio (DIO2 as RF switch, active TCXO 3.0V, SPI via MCP23017 EXIO), ST7796/ST7789 1.54\" 240x240 square LCD (rotation 2, 128x64 UI scaled 1.875x3.75), AXP2101 PMIC. Application at 0x10000, 1,233,856 bytes."
+      "notes": "MeshCore build from ~/platformIO/MeshCore/MeshCore, env meshnology_w10_companion_radio_ble. SX1262 radio (DIO2 as RF switch, active TCXO 3.0V, SPI via MCP23017 EXIO), ST7796/ST7789 1.54\" 240x240 square LCD (rotation 2, 128x64 UI scaled 1.875x3.75), AXP2101 PMIC. Application at 0x10000, 1,247,600 bytes."
     }
   ]
 }
