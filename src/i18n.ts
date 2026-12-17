@@ -71,8 +71,11 @@ export const STRINGS = {
     configMode: 'Mode',
     configFreq: 'Frequency',
     configSize: 'Flash size',
+    configSizeDetect: 'Read it now',
+    configSizeDetectedOk: 'This board reports {size}. The flash run reads it again anyway.',
+    configSizeDetectedUnknown: 'This board reports {size}, which the dropdown has no entry for.',
     configAuto: 'Auto',
-    configHint: 'Defaults are ESP32-S3 safe (DIO / 80 MHz / 16 MB). Pick "Auto" only if your chip reports those values on its own.',
+    configHint: 'Mode and frequency default to the safe ESP32-S3 values (DIO / 80 MHz). The flash size is read off the chip while it flashes, because esptool writes it into the bootloader header and the board will not boot if that header claims more flash than the chip has. Pick a size by hand to override it.',
 
     // ===== Step 3: Flash + terminal =====
     step3Label: 'Step 03',
@@ -207,8 +210,11 @@ export const STRINGS = {
     configMode: '模式',
     configFreq: '频率',
     configSize: '容量',
+    configSizeDetect: '立即读取',
+    configSizeDetectedOk: '这块板子报告的容量是 {size}。烧录时还会再读一次。',
+    configSizeDetectedUnknown: '这块板子报告的容量是 {size}，下拉框里没有对应选项。',
     configAuto: '自动',
-    configHint: '默认是 ESP32-S3 安全值（DIO / 80 MHz / 16 MB）。只有当芯片自动报告这些值时才选"自动"。',
+    configHint: '模式和频率默认用 ESP32-S3 的安全值（DIO / 80 MHz）。flash 容量会在烧录时从芯片读取——esptool 会把它写进 bootloader 头，如果那里写的容量超过芯片实际容量，板子就起不来。想手动指定可以自己选。',
 
     // ===== Step 3: Flash + terminal =====
     step3Label: '步骤 03',

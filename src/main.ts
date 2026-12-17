@@ -3,7 +3,9 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { validateSegments, type FirmwareSegment } from './flasher';
 import { STRINGS, type Lang } from './i18n';
-import { flashEsp32, type FlashFile, type Phase } from './esp32/flasher';
+import {
+  flashEsp32, detectEsp32FlashSize, type FlashFile, type Phase,
+} from './esp32/flasher';
 import { describeUiConfig } from './esp32/flashConfig';
 import type { ChipCode } from './esp32/chipDetect';
 import { parseIntelHex, toSparseImage, HexParseError } from './nrf/uf2';
@@ -44,15 +46,19 @@ let lang: Lang = (localStorage.getItem('meshnology-lang') as Lang) || 'en';
 let serialPort: SerialPort | null = null;
 let portInfo: { usbVendorId?: number; usbProductId?: number } | null = null;
 
-// v0.3: defaults changed from "auto/auto/auto" to "DIO/80m/16mb".
-// In v0.2 the auto-detect path would silently skip writing on some
-// boards (chip ID read worked, but SPI flash param read came back
-// empty, so the write failed before reporting). Picking safe ESP32-S3
-// values matches the esptool.py `flash_args` file that ESP-IDF
-// produces for these chips, and removes the silent-failure mode.
-// Users on chips that need a different setting (QIO, 40m, 8mb) can
-// still override the dropdown.
-let flashConfig: FlashConfig = { mode: 'DIO', freq: '80m', size: '16mb' };
+// The mode and frequency stay on safe ESP32-S3 values (DIO / 80 MHz):
+// the v0.2 auto-detect path read the chip id but came back with an
+// empty SPI flash param, which made the write fail before it reported.
+//
+// The flash size is different, because it is read off the chip during
+// the flash run. esptool writes that size into the bootloader header,
+// and the ROM bootloader refuses to start when the header claims more
+// flash than the chip has — the board then sits in a reset loop saying
+// "Detected size smaller than the size in the binary image header".
+// The W15 is an 8 MB part and the W10, the W14 and the M19 are 16 MB,
+// so a fixed default gets one of them wrong. Picking a size by hand
+// still overrides the detection.
+let flashConfig: FlashConfig = { mode: 'DIO', freq: '80m', size: 'auto' };
 
 /**
  * v0.3 source mode:
@@ -310,6 +316,9 @@ app.innerHTML = `
                   <option value="8mb">8 MB</option>
                   <option value="16mb">16 MB</option>
                 </select>
+                <button type="button" id="cfgSizeDetect" class="link-btn"
+                        data-i18n="configSizeDetect">${t().configSizeDetect}</button>
+                <p class="config-note" id="cfgSizeDetected" hidden></p>
               </div>
             </div>
           </div>
@@ -389,6 +398,8 @@ const chipFamilyHint = $('#chipFamilyHint');
 const cfgMode = $<HTMLSelectElement>('#cfgMode');
 const cfgFreq = $<HTMLSelectElement>('#cfgFreq');
 const cfgSize = $<HTMLSelectElement>('#cfgSize');
+const cfgSizeDetect = $<HTMLButtonElement>('#cfgSizeDetect');
+const cfgSizeDetected = $('#cfgSizeDetected');
 
 const termContainer = $('#termContainer');
 const termEmpty = $('#termEmpty');
@@ -719,6 +730,47 @@ async function doNrfBootConnect() {
 cfgMode.onchange = () => { flashConfig.mode = cfgMode.value; };
 cfgFreq.onchange = () => { flashConfig.freq = cfgFreq.value; };
 cfgSize.onchange = () => { flashConfig.size = cfgSize.value; };
+
+/**
+ * Read the flash size off the chip and put it in the dropdown.
+ *
+ * The flash size has to be right: esptool writes it into the bootloader
+ * header, and the ROM bootloader refuses to start when the header claims
+ * more flash than the chip has. A board flashed with the wrong size ends
+ * up in a reset loop rather than running the firmware.
+ *
+ * The chip has to be in its bootloader for the flash id to be readable,
+ * so this resets it and leaves it there — the port re-enumerates and has
+ * to be picked again before flashing.
+ */
+cfgSizeDetect.onclick = async () => {
+  if (!serialPort) {
+    termWrite('[flash] connect a serial port first');
+    return;
+  }
+  cfgSizeDetect.disabled = true;
+  cfgSizeDetected.hidden = true;
+  termWrite('[flash] reading the flash size off the chip…');
+  try {
+    const found = await detectEsp32FlashSize(serialPort, { onLog: (l) => termWrite(l) });
+    if (found.size) {
+      flashConfig.size = found.size;
+      cfgSize.value = found.size;
+      cfgSizeDetected.textContent = t().configSizeDetectedOk.replace('{size}', found.reported);
+      cfgSizeDetected.hidden = false;
+      termWrite(`[flash] flash size set to ${found.reported}`);
+    } else {
+      cfgSizeDetected.textContent = t().configSizeDetectedUnknown.replace('{size}', found.reported);
+      cfgSizeDetected.hidden = false;
+      termWrite(`[flash] the chip reports ${found.reported}, which the size dropdown has no entry for`);
+    }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    termWrite(`[flash] could not read the flash size: ${msg}`);
+  } finally {
+    cfgSizeDetect.disabled = false;
+  }
+};
 
 /* ---------------------------------------------------------------- *
  *  Flash button gating + click handler
