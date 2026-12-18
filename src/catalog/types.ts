@@ -5,7 +5,39 @@
  * "Catalog data format" for the full schema.
  */
 
+/**
+ * The firmware a board can run.
+ *
+ * A board can carry more than one: the W10 and the W15 are published
+ * for both MeshCore and Meshtastic. The kind is picked after the model.
+ */
+export type CatalogFirmwareKind = 'meshcore' | 'meshtastic';
+
+/**
+ * One firmware build for one model.
+ *
+ * The id is the catalog entry the file lives under, so the picker can
+ * fetch the versions from it.
+ */
+export interface FirmwareKindSummary {
+  /** The catalog entry id — the directory the firmware is published under. */
+  id: string;
+  /** Which firmware this is. */
+  firmware: CatalogFirmwareKind;
+  /** The newest version published for it. */
+  latestVersion: string;
+  /**
+   * Keep this firmware out of the picker.
+   *
+   * The file and the catalog entry stay, so it is still reachable by
+   * URL and can be brought back by clearing the flag. Used for a build
+   * that is not the one the boards should be running yet.
+   */
+  hidden?: boolean;
+}
+
 export interface DeviceSummary {
+  /** The model — "w10", "w13" and so on. */
   id: string;
   displayName: string;
   vendor: string;
@@ -14,14 +46,15 @@ export interface DeviceSummary {
   flashSize: string;
   notes?: string;
   /**
-   * Keep the entry out of the device picker.
+   * Keep the model out of the device picker.
    *
    * The firmware and the device record stay in the catalog, so the file
    * is still reachable by URL and can be brought back by clearing the
-   * flag. Used for a build that is not the one the boards should be
-   * running yet.
+   * flag.
    */
   hidden?: boolean;
+  /** The firmwares this model can run. */
+  firmwares: FirmwareKindSummary[];
 }
 
 export interface CatalogManifest {
@@ -56,6 +89,10 @@ export interface FirmwareVersion {
 
 export interface DeviceDetails {
   id: string;
+  /** The model this entry belongs to — "w10", "w13" and so on. */
+  model?: string;
+  /** Which firmware this entry holds. */
+  firmware?: CatalogFirmwareKind;
   displayName: string;
   vendor: string;
   chip: string;

@@ -27,8 +27,12 @@ const SAMPLE_MANIFEST = {
   schemaVersion: 1,
   updated: '2026-10-16T09:00:00Z',
   devices: [
-    { id: 'w10-meshnology', displayName: 'W10', vendor: 'Meshnology',
-      chip: 'ESP32-S3', latestVersion: '1.0.0', flashSize: '16MB' },
+    { id: 'w10', displayName: 'W10', vendor: 'Meshnology',
+      chip: 'ESP32-S3', latestVersion: '1.0.0', flashSize: '16MB',
+      firmwares: [
+        { id: 'w10-meshnology-meshcore', firmware: 'meshcore', latestVersion: '1.0.0' },
+        { id: 'w10-meshnology-meshtastic', firmware: 'meshtastic', latestVersion: '1.0.0' },
+      ] },
   ],
 };
 
@@ -66,7 +70,7 @@ describe('fetchManifest', () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(SAMPLE_MANIFEST));
     const m = await fetchManifest();
     expect(m.devices).toHaveLength(1);
-    expect(m.devices[0].id).toBe('w10-meshnology');
+    expect(m.devices[0].id).toBe('w10');
   });
 
   it('throws SCHEMA_MISMATCH on wrong schemaVersion', async () => {
@@ -177,11 +181,51 @@ describe('validators', () => {
     expect(isValidVersion('v')).toBe(false);
     expect(isValidVersion('vv1.0.0')).toBe(false);
   });
+  it('accepts a version marked as the passive-crystal build', () => {
+    // The Meshtastic builds for the W10 and the W15 run off a plain
+    // crystal, and the mark tells that apart from the MeshCore builds,
+    // which drive a TCXO.
+    expect(isValidVersion('1.0.0-XTAL')).toBe(true);
+    expect(isValidVersion('v1.18.0-XTAL')).toBe(true);
+  });
   it('accepts 64-char hex SHA-256 only', () => {
     expect(isValidSha256('a'.repeat(64))).toBe(true);
     expect(isValidSha256('0'.repeat(64))).toBe(true);
     expect(isValidSha256('A'.repeat(64))).toBe(false);
     expect(isValidSha256('a' * 63)).toBe(false);
     expect(isValidSha256('g'.repeat(64))).toBe(false);
+  });
+});
+
+describe('the model-based catalog', () => {
+  it('carries the firmware kinds of a model', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(SAMPLE_MANIFEST));
+    const m = await fetchManifest();
+    // One entry per model, and the model lists what it can run.
+    expect(m.devices).toHaveLength(1);
+    expect(m.devices[0].id).toBe('w10');
+    expect(m.devices[0].firmwares).toHaveLength(2);
+    expect(m.devices[0].firmwares.map(f => f.firmware)).toEqual(['meshcore', 'meshtastic']);
+    // The id of a firmware is the catalog entry it is published under.
+    expect(m.devices[0].firmwares[0].id).toBe('w10-meshnology-meshcore');
+  });
+
+  it('marks a firmware the picker should leave out', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({
+      schemaVersion: 1,
+      updated: '2026-10-16T09:00:00Z',
+      devices: [
+        { id: 'w13', displayName: 'W13', vendor: 'Meshnology',
+          chip: 'nRF52840', latestVersion: '1.0.0', flashSize: '1MB',
+          firmwares: [
+            { id: 'w13-meshnology-meshcore', firmware: 'meshcore', latestVersion: '1.0.0' },
+            { id: 'w13-meshnology-meshtastic', firmware: 'meshtastic', latestVersion: '1.0.0', hidden: true },
+          ] },
+      ],
+    }));
+    const m = await fetchManifest();
+    const kinds = m.devices[0].firmwares;
+    expect(kinds.find(f => f.firmware === 'meshcore')?.hidden).toBeUndefined();
+    expect(kinds.find(f => f.firmware === 'meshtastic')?.hidden).toBe(true);
   });
 });

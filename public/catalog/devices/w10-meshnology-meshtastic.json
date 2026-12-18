@@ -1,0 +1,23 @@
+{
+  "id": "w10-meshnology-meshtastic",
+  "model": "w10",
+  "firmware": "meshtastic",
+  "displayName": "W10 Meshnology 1.54 LCD (Meshtastic, ESP32-S3)",
+  "vendor": "Meshnology",
+  "chip": "ESP32-S3",
+  "chipFamily": "esp32",
+  "flashSize": "16MB",
+  "flashSizeSetting": "16mb",
+  "notes": "Full merged image: bootloader at 0x0, partition table at 0x8000, application at 0x10000. Flashed over Web Serial with esptool.js.",
+  "versions": [
+    {
+      "version": "1.0.0-XTAL",
+      "size": 2579488,
+      "sha256": "bee35bb0db4e53adb0fd753db44ce2aee838a287ca32884244cfcd0a2d60b738",
+      "uploaded": "2026-12-18T09:21:00Z",
+      "filename": "1.0.0-XTAL.bin",
+      "format": "bin",
+      "notes": "Meshtastic factory build 2.8.4 for the W10. Passive crystal (XTAL) version: the radio runs off the plain 32 MHz crystal, with no TCXO on DIO3. Full merged image, bootloader at 0x0 and the application at 0x10000."
+    }
+  ]
+}

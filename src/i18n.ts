@@ -57,6 +57,9 @@ export const STRINGS = {
         srcUpload: 'Local upload',
         srcCatalog: 'Pick a device',
     catalogDeviceLabel: 'Device',
+    catalogFirmwareLabel: 'Firmware',
+    catalogFirmwareName: (kind: string) =>
+      kind === 'meshtastic' ? 'Meshtastic' : 'MeshCore',
     catalogVersionLabel: 'Firmware version',
     catalogLoading: 'Loading catalog…',
     catalogEmpty: 'No devices in the catalog yet.',
@@ -196,6 +199,9 @@ export const STRINGS = {
         srcUpload: '本地上传',
         srcCatalog: '选择设备',
     catalogDeviceLabel: '设备',
+    catalogFirmwareLabel: '固件',
+    catalogFirmwareName: (kind: string) =>
+      kind === 'meshtastic' ? 'Meshtastic' : 'MeshCore',
     catalogVersionLabel: '固件版本',
     catalogLoading: '正在加载目录…',
     catalogEmpty: '目录中暂无设备。',

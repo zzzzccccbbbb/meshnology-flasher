@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
  * Meshnology Web Flasher v0.2 — styles
  * 继承 v0.1 的设计 token，三步卡片重排，加 xterm 容器
  * ============================================================ */
@@ -466,6 +466,15 @@ footer {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 12px;
+}
+/* The catalog picker: model, firmware kind, then version. */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .catalog-grid { grid-template-columns: 1fr; }
 }
 .config-field {
   display: flex;

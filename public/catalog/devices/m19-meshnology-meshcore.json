@@ -1,5 +1,7 @@
 {
   "id": "m19-meshnology-meshcore",
+  "model": "m19",
+  "firmware": "meshcore",
   "displayName": "M19 Meshnology 1.33 LCD (MeshCore, ESP32-S3)",
   "vendor": "Meshnology",
   "chip": "ESP32-S3",

@@ -1,0 +1,23 @@
+{
+  "id": "w15-meshnology-meshtastic",
+  "model": "w15",
+  "firmware": "meshtastic",
+  "displayName": "W15 Meshnology 0.96 OLED (Meshtastic, ESP32-S3)",
+  "vendor": "Meshnology",
+  "chip": "ESP32-S3",
+  "chipFamily": "esp32",
+  "flashSize": "8MB",
+  "flashSizeSetting": "8mb",
+  "notes": "Full merged image: bootloader at 0x0, partition table at 0x8000, application at 0x10000. Flashed over Web Serial with esptool.js.",
+  "versions": [
+    {
+      "version": "1.0.0-XTAL",
+      "size": 2406256,
+      "sha256": "c14efb1775c74104344f9b8ac3a499439a0ed4a6b122bce62bcab77517ec9160",
+      "uploaded": "2026-12-18T09:21:00Z",
+      "filename": "1.0.0-XTAL.bin",
+      "format": "bin",
+      "notes": "Meshtastic factory build 2.8.4 for the W15. Passive crystal (XTAL) version: the radio runs off the plain 32 MHz crystal, with no TCXO on DIO3. Full merged image, bootloader at 0x0 and the application at 0x10000."
+    }
+  ]
+}

@@ -19,7 +19,9 @@ import {
   type NrfImage,
 } from './catalog/nrfReader';
 import { parseDfuPackage, describeDfuPackage } from './nrf/dfuPackage';
-import type { DeviceDetails, FirmwareVersion } from './catalog/types';
+import type {
+  DeviceDetails, FirmwareVersion, CatalogFirmwareKind,
+} from './catalog/types';
 
 /* ---------------------------------------------------------------- *
  *  Types & state
@@ -252,6 +254,10 @@ app.innerHTML = `
                 <select id="catalogDevice"></select>
               </div>
               <div class="config-field">
+                <label id="catalogFirmwareLabel">${t().catalogFirmwareLabel}</label>
+                <select id="catalogFirmware"></select>
+              </div>
+              <div class="config-field">
                 <label id="catalogVersionLabel">${t().catalogVersionLabel}</label>
                 <select id="catalogVersion"></select>
               </div>
@@ -399,6 +405,7 @@ const cfgMode = $<HTMLSelectElement>('#cfgMode');
 const cfgFreq = $<HTMLSelectElement>('#cfgFreq');
 const cfgSize = $<HTMLSelectElement>('#cfgSize');
 const cfgSizeDetect = $<HTMLButtonElement>('#cfgSizeDetect');
+const catalogFirmwareSel = document.getElementById('catalogFirmware') as HTMLSelectElement | null;
 const cfgSizeDetected = $('#cfgSizeDetected');
 
 const termContainer = $('#termContainer');
@@ -1346,7 +1353,9 @@ async function initCatalogFlow() {
   summaryEl.textContent = T.catalogLoading;
   try {
     const device = await fetchDevice(urlParams.deviceId);
-    populateVersionDropdown(device);
+    // The link names a catalog entry, which sits one step below the
+    // model in the picker, so all three dropdowns have to be filled in.
+    await preselectCatalogEntry(device);
     if (urlParams.version) {
       const found = device.versions.find(v => v.version === urlParams.version);
       if (found) {
@@ -1379,7 +1388,27 @@ async function loadCatalogPicker() {
   }
 }
 
-function populateDeviceDropdown(manifest: { devices: Array<{ id: string; displayName: string; latestVersion: string; hidden?: boolean }> }) {
+/**
+ * The models the picker offers, and the firmwares each of them runs.
+ *
+ * The manifest lists one entry per model. The firmware kinds come with
+ * it, so the picker can fill in the second dropdown without asking the
+ * server for anything.
+ */
+interface CatalogModel {
+  id: string;
+  displayName: string;
+  firmwares: Array<{
+    id: string;
+    firmware: CatalogFirmwareKind;
+    latestVersion: string;
+    hidden?: boolean;
+  }>;
+}
+
+let catalogModels: CatalogModel[] = [];
+
+function populateDeviceDropdown(manifest: { devices: Array<{ id: string; displayName: string; latestVersion: string; hidden?: boolean; firmwares?: Array<{ id: string; firmware: CatalogFirmwareKind; latestVersion: string; hidden?: boolean }> }> }) {
   const sel = document.getElementById('catalogDevice') as HTMLSelectElement | null;
   if (!sel) return;
   sel.innerHTML = '';
@@ -1394,24 +1423,57 @@ function populateDeviceDropdown(manifest: { devices: Array<{ id: string; display
     sel.disabled = true;
     return;
   }
+  catalogModels = visible as CatalogModel[];
   for (const d of visible) {
     const opt = document.createElement('option');
     opt.value = d.id;
-    // A device whose firmware has not been published yet carries an empty
-    // latestVersion; showing "(latest )" reads like a bug.
-    opt.textContent = d.latestVersion
-      ? `${d.displayName} (latest ${d.latestVersion})`
-      : d.displayName;
+    opt.textContent = d.displayName;
     sel.appendChild(opt);
   }
   sel.disabled = false;
   sel.onchange = () => {
-    const id = sel.value;
-    if (id) {
+    const model = catalogModels.find(m => m.id === sel.value);
+    if (model) populateFirmwareDropdown(model);
+  };
+  // Auto-load the first model so the UI is one step ahead
+  sel.value = visible[0].id;
+  populateFirmwareDropdown(catalogModels[0]);
+}
+
+/**
+ * Fill in the firmware list for a model.
+ *
+ * The W10 and the W15 carry both a MeshCore and a Meshtastic build, so
+ * the model alone does not say what is going on the board.
+ */
+function populateFirmwareDropdown(model: CatalogModel) {
+  const T = t();
+  const sel = catalogFirmwareSel;
+  if (!sel) return;
+  sel.innerHTML = '';
+  const kinds = model.firmwares.filter(f => !f.hidden);
+  if (!kinds.length) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = T.catalogEmpty;
+    sel.appendChild(opt);
+    sel.disabled = true;
+    return;
+  }
+  for (const f of kinds) {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = T.catalogFirmwareName(f.firmware);
+    sel.appendChild(opt);
+  }
+  sel.disabled = false;
+  sel.onchange = () => {
+    const kind = kinds.find(f => f.id === sel.value);
+    if (kind) {
       void (async () => {
         const T2 = t();
         try {
-          const device = await fetchDevice(id);
+          const device = await fetchDevice(kind.id);
           populateVersionDropdown(device);
         } catch (e) {
           const msg = e instanceof CatalogError ? friendlyCatalogError(e, T2) : (e as Error).message;
@@ -1421,17 +1483,15 @@ function populateDeviceDropdown(manifest: { devices: Array<{ id: string; display
       })();
     }
   };
-  // Auto-load first device's versions so the UI is one step ahead
-  if (visible[0]) {
-    sel.value = visible[0].id;
-    void fetchDevice(visible[0].id).then(populateVersionDropdown).catch((e) => {
-      const msg = e instanceof CatalogError ? friendlyCatalogError(e, T) : (e as Error).message;
-      summaryEl.textContent = msg;
-    });
-  }
+  // Auto-pick the first firmware so the versions load right away
+  sel.value = kinds[0].id;
+  void fetchDevice(kinds[0].id).then(populateVersionDropdown).catch((e) => {
+    const msg = e instanceof CatalogError ? friendlyCatalogError(e, T) : (e as Error).message;
+    summaryEl.textContent = msg;
+  });
 }
 
-function populateVersionDropdown(device: DeviceDetails) {
+function populateVersionDropdown(device: DeviceDetails, opts?: { autoSelect?: boolean }) {
   const T = t();
   const sel = document.getElementById('catalogVersion') as HTMLSelectElement | null;
   const hint = document.getElementById('catalogHint');
@@ -1458,11 +1518,46 @@ function populateVersionDropdown(device: DeviceDetails) {
     if (v) void selectCatalogFirmware(device, v);
   };
   if (hint) hint.textContent = device.displayName;
-  // Auto-pick the latest version
+  // Auto-pick the latest version, unless the caller wants to pick one
+  // itself — a deep link names the version it wants.
+  if (opts?.autoSelect === false) return;
   if (device.versions[0]) {
     sel.value = device.versions[0].version;
     void selectCatalogFirmware(device, device.versions[0]);
   }
+}
+
+/**
+ * Point all three dropdowns at a catalog entry named by a deep link.
+ *
+ * The link names the entry — "w10-meshnology-meshtastic" — while the
+ * picker starts at the model, so the model and the firmware kind are
+ * found from the entry and put into their dropdowns.
+ */
+async function preselectCatalogEntry(device: DeviceDetails) {
+  const T = t();
+  const devSel = document.getElementById('catalogDevice') as HTMLSelectElement | null;
+  if (!devSel) return;
+
+  // The manifest is already loaded in catalog mode, so the models are
+  // known; find the one that carries this entry.
+  const model = catalogModels.find(m =>
+    m.firmwares.some(f => f.id === device.id));
+  if (!model) {
+    // The entry is not in the picker — it may be a hidden build that
+    // was linked to directly. Leave the dropdowns alone.
+    return;
+  }
+
+  devSel.value = model.id;
+  const kind = model.firmwares.find(f => f.id === device.id);
+  if (catalogFirmwareSel && kind) {
+    catalogFirmwareSel.value = kind.id;
+  }
+
+  // The version is picked by the caller when the link names one.
+  populateVersionDropdown(device, { autoSelect: false });
+  void T;
 }
 
 async function selectCatalogFirmware(device: DeviceDetails, version: FirmwareVersion) {

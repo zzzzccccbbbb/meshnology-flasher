@@ -1,5 +1,7 @@
 {
   "id": "w13-meshnology-meshcore",
+  "model": "w13",
+  "firmware": "meshcore",
   "displayName": "W13 Meshnology 1.54 LCD (MeshCore, nRF52840)",
   "vendor": "Meshnology",
   "chip": "nRF52840",

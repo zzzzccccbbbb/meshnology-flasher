@@ -1,5 +1,7 @@
 {
   "id": "w10-meshnology-meshcore",
+  "model": "w10",
+  "firmware": "meshcore",
   "displayName": "W10 Meshnology 1.54 LCD (MeshCore, ESP32-S3)",
   "vendor": "Meshnology",
   "chip": "ESP32-S3",

@@ -1,5 +1,7 @@
 {
   "id": "w14-meshnology-meshcore",
+  "model": "w14",
+  "firmware": "meshcore",
   "displayName": "W14 Meshnology 0.96 OLED (MeshCore, ESP32-S3)",
   "vendor": "Meshnology",
   "chip": "ESP32-S3",

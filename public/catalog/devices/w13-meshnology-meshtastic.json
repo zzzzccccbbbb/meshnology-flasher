@@ -1,5 +1,7 @@
 {
   "id": "w13-meshnology-meshtastic",
+  "model": "w13",
+  "firmware": "meshtastic",
   "displayName": "W13 Meshnology LCD (Meshtastic, nRF52840)",
   "vendor": "Meshnology",
   "chip": "nRF52840",
