@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-18T12:15:00Z",
+  "updated": "2026-12-18T13:30:00Z",
   "devices": [
     {
       "id": "w13",
@@ -41,7 +41,7 @@
         {
           "id": "w10-meshnology-meshtastic",
           "firmware": "meshtastic",
-          "latestVersion": "1.0.0",
+          "latestVersion": "1.0.0-XTAL",
           "hidden": false
         }
       ]
@@ -79,7 +79,7 @@
         {
           "id": "w15-meshnology-meshtastic",
           "firmware": "meshtastic",
-          "latestVersion": "1.0.0",
+          "latestVersion": "1.0.0-XTAL",
           "hidden": false
         }
       ]
